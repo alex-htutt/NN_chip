@@ -1,0 +1,19 @@
+# Module-level cocotb tests (not used by CI; CI runs test/Makefile on the top module).
+# Usage, from test/:  make -f Makefile.unit TOP=spi_regs
+#   TOP = module name; runs test_$(TOP).py against src/$(TOP).v plus UNIT_DEPS.
+
+SIM ?= icarus
+TOPLEVEL_LANG ?= verilog
+SRC_DIR = $(PWD)/../src
+TOP ?= spi_regs
+
+# Extra sources a module under test instantiates
+DEPS_nn_core = ternary_mac.v
+
+SIM_BUILD = sim_build/unit_$(TOP)
+VERILOG_SOURCES = $(addprefix $(SRC_DIR)/,$(TOP).v $(DEPS_$(TOP)))
+COMPILE_ARGS += -I$(SRC_DIR)
+TOPLEVEL = $(TOP)
+COCOTB_TEST_MODULES = test_$(TOP)
+
+include $(shell cocotb-config --makefiles)/Makefile.sim
